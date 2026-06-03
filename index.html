@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nepal Weather · घाम पानी</title>
+
+  <!-- SEO & Social sharing -->
+  <meta name="description" content="Live weather forecasts for Nepal — Kathmandu, Pokhara, and major cities. Built by Parash Deshar." />
+  <meta name="author" content="Parash Deshar" />
+  <meta property="og:title" content="Nepal Weather · घाम पानी" />
+  <meta property="og:description" content="Live weather, 7-day forecast, trekking conditions, rain radar, news and daily horoscope for Nepal." />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="en_NP" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Nepal Weather · घाम पानी" />
+  <meta name="twitter:description" content="Live weather forecasts for Nepal cities. Built by Parash Deshar." />
+
+  <!-- PWA manifest -->
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#0f172a" />
+
+  <!-- Favicon — proper PNG for cross-browser / iOS home screen support -->
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="logo">
+        <img src="Group 1.png" alt="घाम पानी" class="logo-img" />
+      </div>
+      <div class="header-controls">
+        <div class="search-box">
+          <input type="text" id="city-search" placeholder="Search city..." autocomplete="off" data-np="सहर खोज्नुहोस्..." />
+          <div class="search-suggestions" id="search-suggestions"></div>
+          <button id="geo-btn" class="geo-btn" aria-label="Use my location" title="Use my location">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3"/>
+              <path d="M12 2v3m0 14v3M2 12h3m14 0h3"/>
+              <path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z" stroke-width="1"/>
+            </svg>
+          </button>
+          <button id="search-btn" aria-label="Search">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8" />
+              <line x1="21" y1="21" x2="16.65" y2="16.65" />
+            </svg>
+          </button>
+        </div>
+        <button id="lang-toggle" class="lang-toggle" aria-label="Toggle language" title="Switch to Nepali">
+          <span class="lang-en">नेपाली</span>
+          <span class="lang-np" style="display:none">English</span>
+        </button>
+        <button id="theme-toggle" class="theme-toggle" aria-label="Toggle light/dark mode" title="Toggle theme">
+          <span class="theme-icon-dark">☀️</span>
+          <span class="theme-icon-light" style="display:none">🌙</span>
+        </button>
+        <button id="unit-toggle" class="unit-toggle">°C / °F</button>
+      </div>
+    </header>
+
+    <main class="main">
+
+      <!-- Nepal Time & Date Bar -->
+      <div class="nepal-bar">
+        <div class="nepal-datetime">
+          <span class="nepal-time" id="nepal-time">--:--:-- --</span>
+          <span class="nepal-sep">·</span>
+          <span class="nepal-date-ad" id="nepal-date-ad">--</span>
+          <span class="nepal-sep">·</span>
+          <span class="nepal-date-bs" id="nepal-date-bs">-- BS</span>
+        </div>
+        <span class="nepal-tz">🇳🇵 NST (UTC+5:45)</span>
+      </div>
+
+      <!-- Ad Banner -->
+      <div class="ad-banner">
+        <span class="ad-label">Advertisement</span>
+        <div class="ad-inner" id="ad-top">
+          <img src="airasia.gif" alt="Ad" class="ad-gif" />
+        </div>
+      </div>
+
+      <section class="hero-weather" id="hero-weather">
+        <div class="hero-bg"></div>
+        <div class="hero-content">
+          <div class="city-selector">
+            <select id="city-select">
+              <option value="kathmandu">Kathmandu / काठमाडौं</option>
+              <option value="pokhara">Pokhara / पोखरा</option>
+              <option value="birgunj">Birgunj / वीरगञ्ज</option>
+              <option value="bharatpur">Bharatpur / भरतपुर</option>
+              <option value="lalitpur">Lalitpur / ललितपुर</option>
+              <option value="biratnagar">Biratnagar / विराटनगर</option>
+              <option value="janakpur">Janakpur / जनकपुर</option>
+              <option value="dharan">Dharan / धरान</option>
+              <option value="hetauda">Hetauda / हेटौडा</option>
+              <option value="butwal">Butwal / बुटवल</option>
+              <option value="nepalgunj">Nepalgunj / नेपालगञ्ज</option>
+              <option value="dhangadhi">Dhangadhi / धनगढी</option>
+            </select>
+          </div>
+          <div class="current-weather" id="current-weather">
+            <!-- Injected by JS -->
+          </div>
+        </div>
+      </section>
+
+      <section class="hourly-section">
+        <h2 data-i18n="hourly">Today's Hourly</h2>
+        <div class="hourly-grid" id="hourly-grid"></div>
+      </section>
+
+      <section class="forecast-section">
+        <h2 data-i18n="forecast">7-Day Forecast</h2>
+        <div class="forecast-grid" id="forecast-grid"></div>
+      </section>
+
+      <section class="details-section">
+        <h2 data-i18n="details">Today's Details</h2>
+        <div class="details-grid" id="details-grid"></div>
+      </section>
+
+      <section class="cities-section">
+        <h2 data-i18n="cities">Other Cities</h2>
+        <div class="cities-grid" id="cities-grid"></div>
+      </section>
+
+      <!-- ── Trekking & Mountain Weather ──────────────────────────────────── -->
+      <section class="trek-section" id="trek-section">
+        <div class="trek-header">
+          <h2 data-i18n="trekking">🏔️ Trekking &amp; Mountain Weather</h2>
+          <p class="trek-subtitle" data-i18n="trekkingSubtitle">Live conditions at Nepal's iconic peaks &amp; base camps</p>
+        </div>
+        <div class="trek-grid" id="trek-grid">
+          <!-- Injected by JS -->
+        </div>
+      </section>
+
+      <!-- ── Radar / Rain Map ──────────────────────────────────────────────── -->
+      <section class="radar-section" id="radar-section">
+        <div class="radar-header">
+          <h2 data-i18n="radar">🛰️ Nepal Rain Radar</h2>
+          <div class="radar-tabs">
+            <button class="radar-tab active" data-layer="precipitation" data-i18n="radarPrecip">Rain</button>
+            <button class="radar-tab" data-layer="temperature" data-i18n="radarTemp">Temperature</button>
+            <button class="radar-tab" data-layer="wind" data-i18n="radarWind">Wind</button>
+            <button class="radar-tab" data-layer="clouds" data-i18n="radarClouds">Clouds</button>
+          </div>
+        </div>
+        <div class="radar-map-wrap">
+          <iframe
+            id="radar-iframe"
+            class="radar-iframe"
+            src="https://embed.windy.com/embed2.html?lat=28.0&lon=84.0&detailLat=27.7&detailLon=85.3&width=650&height=450&zoom=6&level=surface&overlay=rain&product=ecmwf&menu=&message=true&marker=&calendar=now&pressure=&type=map&location=coordinates&detail=&metricWind=km%2Fh&metricTemp=%C2%B0C&radarRange=-1"
+            frameborder="0"
+            allowfullscreen
+            title="Nepal rain radar powered by Windy"
+            loading="lazy"
+          ></iframe>
+          <div class="radar-credit">Powered by <a href="https://www.windy.com" target="_blank" rel="noopener">Windy.com</a></div>
+        </div>
+      </section>
+
+      <section class="news-section">
+        <div class="news-header">
+          <h2 data-i18n="news">Nepal in the News</h2>
+          <div class="news-tabs">
+            <button class="news-tab active" data-source="all" data-i18n="newsAll">All</button>
+            <button class="news-tab" data-source="onlinekhabar">Online Khabar</button>
+            <button class="news-tab" data-source="rising">Rising Nepal</button>
+            <button class="news-tab" data-source="himalayan">Himalayan Times</button>
+          </div>
+        </div>
+        <div class="news-grid" id="news-grid"></div>
+      </section>
+
+      <!-- Ad Banner Mid -->
+      <div class="ad-banner ad-mid">
+        <span class="ad-label">Advertisement</span>
+        <div class="ad-inner" id="ad-mid">
+          <img src="airasia.gif" alt="Ad" class="ad-gif" />
+        </div>
+      </div>
+
+      <section class="horoscope-section">
+        <div class="horoscope-header">
+          <h2 data-i18n="horoscope">✨ Daily Horoscope</h2>
+          <p class="horoscope-subtitle" data-i18n="horoSubtitle">Select your zodiac sign</p>
+        </div>
+        <div class="zodiac-grid" id="zodiac-grid">
+          <button class="zodiac-btn" data-sign="aries">♈ Aries</button>
+          <button class="zodiac-btn" data-sign="taurus">♉ Taurus</button>
+          <button class="zodiac-btn" data-sign="gemini">♊ Gemini</button>
+          <button class="zodiac-btn" data-sign="cancer">♋ Cancer</button>
+          <button class="zodiac-btn" data-sign="leo">♌ Leo</button>
+          <button class="zodiac-btn" data-sign="virgo">♍ Virgo</button>
+          <button class="zodiac-btn" data-sign="libra">♎ Libra</button>
+          <button class="zodiac-btn" data-sign="scorpio">♏ Scorpio</button>
+          <button class="zodiac-btn" data-sign="sagittarius">♐ Sagittarius</button>
+          <button class="zodiac-btn" data-sign="capricorn">♑ Capricorn</button>
+          <button class="zodiac-btn" data-sign="aquarius">♒ Aquarius</button>
+          <button class="zodiac-btn" data-sign="pisces">♓ Pisces</button>
+        </div>
+        <div id="horoscope-result"></div>
+      </section>
+
+      <!-- ── Nepal Festival & Holiday Calendar ──────────────────────────────── -->
+      <section class="festival-section" id="festival-section">
+        <div class="festival-header">
+          <h2 data-i18n="festivals">🎉 Nepal Festivals & Holidays</h2>
+          <p class="festival-subtitle" data-i18n="festivalsSubtitle">Upcoming public holidays and major festivals</p>
+        </div>
+        <div class="festival-grid" id="festival-grid"></div>
+      </section>
+
+      <!-- ── Monsoon Tracker ─────────────────────────────────────────────────── -->
+      <section class="monsoon-section" id="monsoon-section">
+        <div class="monsoon-header">
+          <h2 data-i18n="monsoon">🌧️ Monsoon Tracker</h2>
+          <p class="monsoon-subtitle"></p>
+        </div>
+        <div class="monsoon-body" id="monsoon-body"></div>
+      </section>
+
+      <!-- ── Historical Weather Comparison ──────────────────────────────────── -->
+      <section class="history-section" id="history-section">
+        <div class="history-header">
+          <h2 data-i18n="history">📊 Warmer or Cooler Than Usual?</h2>
+          <p class="history-subtitle" data-i18n="historySubtitle">Today vs 30-year average for <span id="history-city-name">Kathmandu</span></p>
+        </div>
+        <div class="history-body" id="history-body"></div>
+      </section>
+
+      <!-- ── Kathmandu Valley AQI Map ────────────────────────────────────────── -->
+      <section class="aqi-section" id="aqi-section">
+        <div class="aqi-header">
+          <h2 data-i18n="aqiMap">🌫️ Kathmandu Valley Air Quality</h2>
+          <p class="aqi-subtitle" data-i18n="aqiSubtitle">Live AQI at monitoring stations across the valley</p>
+        </div>
+        <div class="aqi-stations-grid" id="aqi-stations-grid"></div>
+        <div class="aqi-scale">
+          <span class="aqi-scale-item" style="--c:#22c55e">Good<br>0–50</span>
+          <span class="aqi-scale-item" style="--c:#f59e0b">Moderate<br>51–100</span>
+          <span class="aqi-scale-item" style="--c:#f97316">Unhealthy*<br>101–150</span>
+          <span class="aqi-scale-item" style="--c:#ef4444">Unhealthy<br>151–200</span>
+          <span class="aqi-scale-item" style="--c:#dc2626">Very Unhealthy<br>201–300</span>
+          <span class="aqi-scale-item" style="--c:#7f1d1d">Hazardous<br>300+</span>
+        </div>
+      </section>
+
+      <!-- ── Pollen & Allergy Tracker ────────────────────────────────────────── -->
+      <section class="pollen-section" id="pollen-section">
+        <div class="pollen-header">
+          <h2 data-i18n="pollen">🌸 Pollen & Allergy Tracker</h2>
+          <p class="pollen-subtitle" data-i18n="pollenSubtitle">Seasonal risk levels for Kathmandu Valley</p>
+        </div>
+        <div class="pollen-body" id="pollen-body"></div>
+      </section>
+
+      <!-- ── Rain Alert Notifications ────────────────────────────────────────── -->
+      <section class="notify-section" id="notify-section">
+        <div class="notify-card" id="notify-card">
+          <div class="notify-icon">🔔</div>
+          <div class="notify-text">
+            <div class="notify-title" data-i18n="notifyTitle">Get Rain Alerts</div>
+            <div class="notify-desc" data-i18n="notifyDesc">Notify me when heavy rain is expected in my city</div>
+          </div>
+          <button class="notify-btn" id="notify-btn" data-i18n="notifyEnable">Enable</button>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p>Nepal Weather · घाम पानी &copy; <span id="footer-year"></span> &bull; Built with ❤️ by <strong>Parash Deshar</strong></p>
+      <p class="footer-sources">Data: <a href="https://open-meteo.com" target="_blank" rel="noopener">Open-Meteo</a> &bull; <a href="https://www.windy.com" target="_blank" rel="noopener">Windy</a> &bull; <a href="https://rss2json.com" target="_blank" rel="noopener">rss2json</a> &bull; <a href="https://nominatim.org" target="_blank" rel="noopener">Nominatim</a></p>
+    </footer>
+  </div>
+
+  <button id="back-to-top" class="back-to-top" aria-label="Back to top">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M18 15l-6-6-6 6"/>
+    </svg>
+  </button>
+
+  <script src="script.js"></script>
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./service-worker.js")
+          .then(reg => console.log("[SW] Registered, scope:", reg.scope))
+          .catch(err => console.warn("[SW] Registration failed:", err));
+      });
+    }
+  </script>
+</body>
+</html>

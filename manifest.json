@@ -1,0 +1,23 @@
+{
+  "name": "Nepal Weather · घाम पानी",
+  "short_name": "घाम पानी",
+  "description": "Live weather forecasts for Nepal cities. Built by Parash Deshar.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "orientation": "any",
+  "lang": "en-NP",
+  "icons": [
+    {
+      "src": "favicon.png",
+      "sizes": "32x32",
+      "type": "image/png"
+    },
+    {
+      "src": "apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
+}
